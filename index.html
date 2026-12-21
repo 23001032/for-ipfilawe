@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Ipfilawe</title>
+    <!-- Load Google Fonts: Cormorant Garamond (poetic serif) & Montserrat (clean sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Fonts */
+        .font-poetic {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .font-clean {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* Deep Twilight Night-Sky Background */
+        body {
+            background: radial-gradient(ellipse at bottom, #2c1e38 0%, #14172b 50%, #090b16 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #f8f2e8;
+        }
+
+        /* Twinkling Stars */
+        .star {
+            position: fixed;
+            background-color: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            opacity: var(--opacity);
+            box-shadow: 0 0 6px rgba(255, 245, 230, 0.8);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: var(--opacity); transform: scale(1); }
+            50% { opacity: 0.15; transform: scale(0.7); }
+        }
+
+        /* Subtle Floating Ambient Particles */
+        .ambient-particle {
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(235, 198, 178, 0.35) 0%, rgba(235, 198, 178, 0) 70%);
+            pointer-events: none;
+            animation: driftUp var(--drift-duration) linear infinite;
+        }
+
+        @keyframes driftUp {
+            0% {
+                transform: translateY(105vh) translateX(0);
+                opacity: 0;
+            }
+            15% { opacity: 0.6; }
+            85% { opacity: 0.6; }
+            100% {
+                transform: translateY(-10vh) translateX(var(--drift-x));
+                opacity: 0;
+            }
+        }
+
+        /* Soft Glowing Prompt Text */
+        .glow-text {
+            text-shadow: 0 0 20px rgba(244, 211, 189, 0.45), 0 0 40px rgba(180, 110, 130, 0.25);
+        }
+
+        /* Gentle Pulse for Hint */
+        @keyframes softPulse {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 0.95; }
+        }
+        .animate-soft-pulse {
+            animation: softPulse 3s ease-in-out infinite;
+        }
+
+        /* 3D Envelope Styling */
+        .envelope-stage {
+            perspective: 1200px;
+        }
+
+        .envelope-container {
+            position: relative;
+            width: 310px;
+            height: 210px;
+            cursor: pointer;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-container {
+                width: 380px;
+                height: 255px;
+            }
+        }
+
+        .envelope-container:hover:not(.is-open) {
+            transform: translateY(-6px);
+        }
+
+        /* Envelope Back Base */
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #e8dcc8 0%, #d4c3a8 100%);
+            border-radius: 6px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(212, 165, 165, 0.12);
+        }
+
+        /* Mini Letter Peeking inside Envelope */
+        .envelope-letter-peek {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            bottom: 8%;
+            height: 84%;
+            background: linear-gradient(180deg, #fcf8f0 0%, #f3eadb 100%);
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            border: 1px solid rgba(196, 155, 122, 0.3);
+        }
+
+        .envelope-container.is-open .envelope-letter-peek {
+            transform: translateY(-55%);
+        }
+
+        /* Envelope Front Pocket (Left, Right, Bottom Triangles using CSS clip-path) */
+        .envelope-front-left {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #f3e8d7 0%, #e1d2bc 100%);
+            clip-path: polygon(0 0, 52% 52%, 0 100%);
+            border-radius: 6px 0 0 6px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .envelope-front-right {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #efe3d0 0%, #dcd0bb 100%);
+            clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+            border-radius: 0 6px 6px 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .envelope-front-bottom {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, #dfd0b8 0%, #f4eadb 100%);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            border-radius: 0 0 6px 6px;
+            z-index: 4;
+            filter: drop-shadow(0 -2px 4px rgba(0, 0, 0, 0.08));
+            pointer-events: none;
+        }
+
+        /* Envelope Top Flap */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(180deg, #f5ecde 0%, #e5d6be 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s linear 0.35s;
+            z-index: 5;
+            filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.16));
+            border-radius: 6px 6px 0 0;
+        }
+
+        .envelope-container.is-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Glossy Crimson Wax Heart Seal */
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -42%);
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 30%, #a8243b 0%, #731223 55%, #4a0814 100%);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 190, 190, 0.35), inset 0 -3px 6px rgba(30, 0, 8, 0.6);
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.45s ease, opacity 0.45s ease;
+        }
+
+        .wax-seal::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 210, 210, 0.22);
+        }
+
+        .envelope-container:hover:not(.is-open) .wax-seal {
+            transform: translate(-50%, -42%) scale(1.07);
+        }
+
+        .envelope-container.is-open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -42%) scale(1.35);
+            pointer-events: none;
+        }
+
+        /* Warm Ivory Paper Letter Card */
+        .letter-paper {
+            background:
+                radial-gradient(circle at top left, rgba(255, 255, 255, 0.8), transparent 60%),
+                linear-gradient(160deg, #fcf8f2 0%, #f5ecde 60%, #ede0cc 100%);
+            color: #3a2d28;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(196, 155, 122, 0.35), inset 0 0 30px rgba(196, 155, 122, 0.12);
+        }
+
+        /* Subtle Inner Gold Border */
+        .letter-inner-border {
+            border: 1px solid rgba(186, 142, 108, 0.32);
+        }
+
+        /* Primary Button (Rose-gold / Burgundy Gradient) */
+        .btn-yes {
+            background: linear-gradient(135deg, #9a2f43 0%, #6f1d2e 100%);
+            color: #fdf6ef;
+            box-shadow: 0 8px 24px rgba(154, 47, 67, 0.38);
+            transition: all 0.35s ease;
+        }
+        .btn-yes:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(184, 72, 92, 0.52), 0 0 18px rgba(232, 180, 160, 0.35);
+        }
+
+        /* Secondary Button (Calm, Understated) */
+        .btn-not-yet {
+            background: rgba(58, 45, 40, 0.05);
+            color: #5c4942;
+            border: 1px solid rgba(138, 108, 96, 0.35);
+            transition: all 0.35s ease;
+        }
+        .btn-not-yet:hover {
+            background: rgba(58, 45, 40, 0.1);
+            border-color: rgba(138, 108, 96, 0.55);
+        }
+
+        /* Celebration Hearts & Confetti */
+        .floating-heart {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 50;
+            animation: floatHeart var(--float-duration) ease-out forwards;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% { opacity: 0.9; }
+            85% { opacity: 0.85; }
+            100% {
+                transform: translateY(-115vh) translateX(var(--sway)) rotate(var(--rot)) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        /* Soft Fade Transitions */
+        .view-section {
+            transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .view-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+            position: absolute;
+        }
+        .view-visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+            position: relative;
+        }
+    </style>
+</head>
+<body class="font-clean relative flex flex-col items-center justify-center min-h-screen px-4 py-10 selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Background Stars & Ambient Particles Container -->
+    <div id="sky-canvas" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+    <!-- Celebration Hearts & Confetti Container -->
+    <div id="celebration-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+    <!-- Main Centered Stage -->
+    <main class="relative z-10 w-full max-w-xl flex flex-col items-center justify-center">
+
+        <!-- =========================================
+             STATE 1: CLOSED ENVELOPE
+             ========================================= -->
+        <section id="envelope-view" class="view-section view-visible flex flex-col items-center text-center w-full">
+            <h1 class="font-poetic text-2xl sm:text-3xl md:text-4xl text-[#f7eee3] tracking-wide mb-10 sm:mb-12 glow-text px-2">
+                When you are ready, open this.
+            </h1>
+
+            <div class="envelope-stage">
+                <div id="envelope" class="envelope-container" role="button" tabindex="0" aria-label="Open the envelope">
+                    <!-- Envelope Base -->
+                    <div class="envelope-back"></div>
+
+                    <!-- Mini Letter Peeking Out -->
+                    <div class="envelope-letter-peek">
+                        <span class="font-poetic italic text-lg sm:text-xl text-[#6e5245] tracking-wide">For Ipfilawe</span>
+                        <div class="w-10 h-[1px] bg-[#c99e7e] opacity-60 mt-2"></div>
+                    </div>
+
+                    <!-- Envelope Front Folds -->
+                    <div class="envelope-front-left"></div>
+                    <div class="envelope-front-right"></div>
+                    <div class="envelope-front-bottom"></div>
+
+                    <!-- Top Triangular Flap -->
+                    <div class="envelope-flap"></div>
+
+                    <!-- Deep Crimson Wax Heart Seal -->
+                    <div class="wax-seal" aria-hidden="true">
+                        <svg class="w-6 h-6 text-[#f2d6d6] drop-shadow-sm" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <p id="envelope-hint" class="mt-9 text-xs sm:text-sm tracking-widest uppercase text-[#e6d5c3]/75 animate-soft-pulse">
+                (tap the envelope to open)
+            </p>
+        </section>
+
+        <!-- =========================================
+             STATE 2: THE LETTER & QUESTION
+             ========================================= -->
+        <section id="letter-view" class="view-section view-hidden w-full">
+            <div class="letter-paper rounded-2xl p-3 sm:p-4 w-full">
+                <div class="letter-inner-border rounded-xl px-6 py-9 sm:px-10 sm:py-12 flex flex-col items-center text-center">
+
+                    <!-- Subtle decorative divider top -->
+                    <div class="flex items-center gap-3 mb-7 opacity-60">
+                        <span class="w-8 h-[1px] bg-[#b5896b]"></span>
+                        <svg class="w-3.5 h-3.5 text-[#9a2f43]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <span class="w-8 h-[1px] bg-[#b5896b]"></span>
+                    </div>
+
+                    <!-- Dynamic Letter Content Area -->
+                    <div id="letter-content" class="transition-opacity duration-500 w-full">
+                        <!-- Initial Proposal Message -->
+                        <div id="proposal-text" class="font-poetic text-[1.35rem] sm:text-[1.6rem] leading-[1.65] text-[#3a2d28] space-y-6">
+                            <p class="italic text-[1.5rem] sm:text-[1.75rem] text-[#6f1d2e] font-medium">
+                                Ipfilawe,
+                            </p>
+
+                            <p>
+                                You have been my safest place,<br>
+                                my favorite person,<br>
+                                the one who makes ordinary days feel special.
+                            </p>
+
+                            <p>
+                                I’m not asking for a perfect life —<br>
+                                just one with you in it.
+                            </p>
+
+                            <p class="text-[1.5rem] sm:text-[1.8rem] font-medium text-[#2d211d] pt-2">
+                                Will you be the missing piece<br>
+                                I’ve been looking for, Ipfilawe?<br>
+                                <span class="italic text-[#7e2234]">My other half… my rib?</span>
+                            </p>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div id="proposal-buttons" class="mt-9 sm:mt-10 flex flex-row items-center justify-center gap-4">
+                            <button id="btn-yes" class="btn-yes px-8 sm:px-10 py-3 rounded-full text-sm tracking-wider font-medium cursor-pointer focus:outline-none">
+                                Yes
+                            </button>
+                            <button id="btn-not-yet" class="btn-not-yet px-6 sm:px-8 py-3 rounded-full text-sm tracking-wider font-normal cursor-pointer focus:outline-none">
+                                Not yet
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            const skyCanvas = document.getElementById('sky-canvas');
+            const celebrationLayer = document.getElementById('celebration-layer');
+            const envelope = document.getElementById('envelope');
+            const envelopeHint = document.getElementById('envelope-hint');
+            const envelopeView = document.getElementById('envelope-view');
+            const letterView = document.getElementById('letter-view');
+            const letterContent = document.getElementById('letter-content');
+
+            let isOpened = false;
+            let heartInterval = null;
+
+            /* -----------------------------------------
+               1. Generate Twinkling Stars & Ambient Dust
+               ----------------------------------------- */
+            function createNightSky() {
+                const starCount = window.innerWidth < 640 ? 65 : 110;
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    const size = Math.random() * 2.2 + 0.8;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    star.style.setProperty('--opacity', (Math.random() * 0.65 + 0.25).toFixed(2));
+                    star.style.setProperty('--duration', `${(Math.random() * 4 + 2.5).toFixed(2)}s`);
+                    star.style.animationDelay = `${(Math.random() * 5).toFixed(2)}s`;
+                    skyCanvas.appendChild(star);
+                }
+
+                // Soft drifting warm particles
+                const particleCount = 12;
+                for (let i = 0; i < particleCount; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'ambient-particle';
+                    const size = Math.random() * 10 + 6;
+                    p.style.width = `${size}px`;
+                    p.style.height = `${size}px`;
+                    p.style.left = `${Math.random() * 100}%`;
+                    p.style.setProperty('--drift-duration', `${(Math.random() * 14 + 14).toFixed(1)}s`);
+                    p.style.setProperty('--drift-x', `${(Math.random() * 80 - 40).toFixed(0)}px`);
+                    p.style.animationDelay = `${(Math.random() * 12).toFixed(1)}s`;
+                    skyCanvas.appendChild(p);
+                }
+            }
+
+            /* -----------------------------------------
+               2. Envelope Opening Interaction
+               ----------------------------------------- */
+            function openEnvelope() {
+                if (isOpened) return;
+                isOpened = true;
+
+                envelope.classList.add('is-open');
+                envelopeHint.style.opacity = '0';
+
+                // Wait for flap & peek animation, then smoothly transition to full letter
+                setTimeout(() => {
+                    envelopeView.classList.remove('view-visible');
+                    envelopeView.classList.add('view-hidden');
+
+                    letterView.classList.remove('view-hidden');
+                    letterView.classList.add('view-visible');
+                }, 1150);
+            }
+
+            envelope.addEventListener('click', openEnvelope);
+            envelope.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openEnvelope();
+                }
+            });
+
+            /* -----------------------------------------
+               3. Celebration Animation (Hearts & Rose/Gold Confetti)
+               ----------------------------------------- */
+            function spawnFloatingElement() {
+                const isHeart = Math.random() > 0.38;
+                const el = document.createElement('div');
+                el.className = 'floating-heart';
+
+                const colors = ['#d47c8a', '#b3394f', '#e8c4a2', '#f2d0d0', '#c9956b'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                el.style.left = `${Math.random() * 96 + 2}%`;
+                el.style.setProperty('--float-duration', `${(Math.random() * 3.5 + 4.5).toFixed(2)}s`);
+                el.style.setProperty('--sway', `${(Math.random() * 100 - 50).toFixed(0)}px`);
+                el.style.setProperty('--rot', `${(Math.random() * 70 - 35).toFixed(0)}deg`);
+
+                if (isHeart) {
+                    const size = Math.floor(Math.random() * 16 + 14);
+                    el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" style="opacity:0.88"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+                } else {
+                    const size = Math.floor(Math.random() * 7 + 5);
+                    el.style.width = `${size}px`;
+                    el.style.height = `${size * 1.4}px`;
+                    el.style.borderRadius = '2px';
+                    el.style.backgroundColor = color;
+                    el.style.opacity = '0.85';
+                }
+
+                celebrationLayer.appendChild(el);
+                setTimeout(() => el.remove(), 8200);
+            }
+
+            function startCelebration() {
+                // Initial gentle burst
+                for (let i = 0; i < 18; i++) {
+                    setTimeout(spawnFloatingElement, i * 110);
+                }
+                // Ongoing soft drift
+                if (heartInterval) clearInterval(heartInterval);
+                heartInterval = setInterval(spawnFloatingElement, 480);
+            }
+
+            function stopCelebration() {
+                if (heartInterval) {
+                    clearInterval(heartInterval);
+                    heartInterval = null;
+                }
+            }
+
+            /* -----------------------------------------
+               4. Render Letter States
+               ----------------------------------------- */
+            function renderProposal() {
+                stopCelebration();
+                letterContent.style.opacity = '0';
+
+                setTimeout(() => {
+                    letterContent.innerHTML = `
+                        <div class="font-poetic text-[1.35rem] sm:text-[1.6rem] leading-[1.65] text-[#3a2d28] space-y-6">
+                            <p class="italic text-[1.5rem] sm:text-[1.75rem] text-[#6f1d2e] font-medium">
+                                Ipfilawe,
+                            </p>
+
+                            <p>
+                                You have been my safest place,<br>
+                                my favorite person,<br>
+                                the one who makes ordinary days feel special.
+                            </p>
+
+                            <p>
+                                I’m not asking for a perfect life —<br>
+                                just one with you in it.
+                            </p>
+
+                            <p class="text-[1.5rem] sm:text-[1.8rem] font-medium text-[#2d211d] pt-2">
+                                Will you be the missing piece<br>
+                                I’ve been looking for, Ipfilawe?<br>
+                                <span class="italic text-[#7e2234]">My other half… my rib?</span>
+                            </p>
+                        </div>
+
+                        <div class="mt-9 sm:mt-10 flex flex-row items-center justify-center gap-4">
+                            <button id="btn-yes" class="btn-yes px-8 sm:px-10 py-3 rounded-full text-sm tracking-wider font-medium cursor-pointer focus:outline-none">
+                                Yes
+                            </button>
+                            <button id="btn-not-yet" class="btn-not-yet px-6 sm:px-8 py-3 rounded-full text-sm tracking-wider font-normal cursor-pointer focus:outline-none">
+                                Not yet
+                            </button>
+                        </div>
+                    `;
+                    attachProposalListeners();
+                    letterContent.style.opacity = '1';
+                }, 400);
+            }
+
+            function renderYesResponse() {
+                startCelebration();
+                letterContent.style.opacity = '0';
+
+                setTimeout(() => {
+                    letterContent.innerHTML = `
+                        <div class="font-poetic text-[1.45rem] sm:text-[1.7rem] leading-[1.7] text-[#3a2d28] space-y-6 py-4">
+                            <p class="text-[1.85rem] sm:text-[2.1rem] italic text-[#7e2234] font-medium">
+                                My heart is yours.
+                            </p>
+
+                            <p>
+                                Thank you for choosing me.
+                            </p>
+
+                            <p>
+                                I can’t wait to keep building this life with you —<br>
+                                every ordinary day, every quiet moment, every tomorrow.
+                            </p>
+
+                            <p class="text-[1.65rem] sm:text-[1.9rem] italic text-[#6f1d2e] pt-2">
+                                I love you.
+                            </p>
+
+                            <p class="font-clean text-[0.75rem] tracking-wide text-[#7d655c] pt-3">
+                                Screenshot this and send it to me when you’re ready.
+                            </p>
+                        </div>
+
+                        <div class="mt-8">
+                            <button id="btn-replay" class="text-xs tracking-widest uppercase text-[#8a6d62] hover:text-[#6f1d2e] underline underline-offset-4 transition-colors cursor-pointer bg-transparent border-none">
+                                Read the letter again
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('btn-replay').addEventListener('click', renderProposal);
+                    letterContent.style.opacity = '1';
+                }, 450);
+            }
+
+            function renderNotYetResponse() {
+                stopCelebration();
+                letterContent.style.opacity = '0';
+
+                setTimeout(() => {
+                    letterContent.innerHTML = `
+                        <div class="font-poetic text-[1.45rem] sm:text-[1.7rem] leading-[1.7] text-[#3a2d28] space-y-6 py-4">
+                            <p class="text-[1.75rem] sm:text-[2rem] italic text-[#5c4942] font-medium">
+                                It’s okay.
+                            </p>
+
+                            <p>
+                                I’ll keep choosing you every day, no matter what.
+                            </p>
+
+                            <p>
+                                Thank you for reading this with an open heart.
+                            </p>
+
+                            <p class="italic text-[#6f1d2e] pt-2">
+                                You still mean everything to me.
+                            </p>
+
+                            <p class="font-clean text-[0.75rem] tracking-wide text-[#7d655c] pt-3">
+                                Screenshot this and send it to me when you’re ready.
+                            </p>
+                        </div>
+
+                        <div class="mt-8">
+                            <button id="btn-back" class="text-xs tracking-widest uppercase text-[#8a6d62] hover:text-[#3a2d28] underline underline-offset-4 transition-colors cursor-pointer bg-transparent border-none">
+                                Go back
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('btn-back').addEventListener('click', renderProposal);
+                    letterContent.style.opacity = '1';
+                }, 450);
+            }
+
+            function attachProposalListeners() {
+                const yesBtn = document.getElementById('btn-yes');
+                const notYetBtn = document.getElementById('btn-not-yet');
+                if (yesBtn) yesBtn.addEventListener('click', renderYesResponse);
+                if (notYetBtn) notYetBtn.addEventListener('click', renderNotYetResponse);
+            }
+
+            // Initialize
+            createNightSky();
+            attachProposalListeners();
+        })();
+    </script>
+</body>
+</html>
